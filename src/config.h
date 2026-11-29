@@ -84,6 +84,10 @@
 #define T_WOHNZIMMER "sensor1/temperature"                 // Wohnzimmertemperatur [°C]
 #define WOHNZIMMER_MAX_AGE_MS 900000UL                     // älter als 15 min → grau
 #define T_WETTER    "Wetter/vorhersage"                   // Vorhersage Melle (JSON, ioBroker-Skript)
+#define T_GERAETE   "Geraete/empfehlung"                  // Skript Geraete_Empfehlung: wann Spuel-/Waschmaschine, Trockner
+#define GERAETE_MAX_AGE_MS   300000UL  // kommt jede Minute; aelter als 5 min → grau
+#define T_PROGNOSE  "Prognose/pv"                          // Skript Geraete_Empfehlung: Wh je Stunde heute/morgen
+#define PROGNOSE_MAX_AGE_MS  1800000UL // kommt alle 5 min; aelter als 30 min → grau
 #define T_MELDUNGEN "Meldungen/zusammenfassung"           // Skript Meldungen: {"s":Stoerungen,"w":Warnungen,"i":Infos,"t":Text}
 #define MELDUNGEN_MAX_AGE_MS 300000UL // kommt jede Minute; aelter als 5 min → nicht mehr beachten
 #define WETTER_MAX_AGE_MS    5400000UL // Abruf alle 30 min; älter als 90 min → grau
@@ -100,11 +104,13 @@
 #define SEITE_WETTER         2
 #define SEITE_UHR            3
 #define SEITE_ASTRO          4         // Sonne & Mond
-#define SEITE_VERLAUF        5
-#define SEITE_DIAGNOSE       6
-#define SEITEN               7
-#define SEITE_SMILEY         7         // Smiley/Mond-Einblendung, nicht per Taste erreichbar
-#define AUTO_SEITEN          5         // Solar → Heizung → Wetter → Uhr → Sonne & Mond wechseln automatisch
+#define SEITE_GERAETE        5         // wann Geräte einschalten (PV-Prognose)
+#define SEITE_PROGNOSE       6         // PV-Prognose je Stunde heute/morgen
+#define SEITE_VERLAUF        7
+#define SEITE_DIAGNOSE       8
+#define SEITEN               9
+#define SEITE_SMILEY         9         // Smiley/Mond-Einblendung, nicht per Taste erreichbar
+#define AUTO_SEITEN          7         // Solar → Heizung → Wetter → Uhr → Sonne & Mond → Geräte → PV-Prognose wechseln automatisch
 
 // Standort für Sonne und Mond (Melle, wie pvforecast im ioBroker)
 #define ORT_LAT              52.2033

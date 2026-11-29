@@ -191,7 +191,7 @@ void handleMqtt() {
       const char* topics[] = {
         T_GRID, T_GEN, T_HB, T_GVALID, T_INV, T_RSSI, T_MQC, T_MBERR, T_BUPTIME,
         T_AKKU, T_SOC, T_AUTARKIE, T_VENUS, T_SOLL, LAMP_TOPIC_ONOFF, T_PV_HEUTE,
-        T_HEIZUNG, T_BR_ZEIT, T_BR_STARTS, T_BR_24H, T_WOHNZIMMER, T_WETTER, T_SMILEY, T_MELDUNGEN
+        T_HEIZUNG, T_BR_ZEIT, T_BR_STARTS, T_BR_24H, T_WOHNZIMMER, T_WETTER, T_SMILEY, T_MELDUNGEN, T_GERAETE, T_PROGNOSE
       };
       for (auto t : topics) mqttClient.subscribe(t);
       backoff = MQTT_BACKOFF_MIN;
@@ -340,6 +340,36 @@ void callbackMqttReceive(char* topic, byte* payload, unsigned int length) {
       mld.stoerung = doc["s"] | 0; mld.warnung = doc["w"] | 0; mld.info = doc["i"] | 0;
       strncpy(mld.text, doc["t"] | "", sizeof(mld.text) - 1);
       mld.t = millis();
+    }
+    return;
+  }
+  if (strcmp(topic, T_PROGNOSE) == 0) {                // PV-Prognose je Stunde
+    StaticJsonDocument<1024> doc;
+    if (!deserializeJson(doc, payload, length)) {
+      strncpy(prog.zeit, doc["z"] | "", sizeof(prog.zeit) - 1);
+      prog.heute = doc["h"] | 0.0f; prog.morgen = doc["m"] | 0.0f; prog.bisher = doc["n"] | 0.0f;
+      for (int i = 0; i < 24; i++) { prog.a[i] = doc["a"][i] | 0; prog.b[i] = doc["b"][i] | 0; prog.ist[i] = doc["i"][i] | 0; }
+      prog.t = millis();
+      progNeu = true;
+    }
+    return;
+  }
+  if (strcmp(topic, T_GERAETE) == 0) {                 // wann Geräte einschalten
+    StaticJsonDocument<768> doc;
+    if (!deserializeJson(doc, payload, length)) {
+      strncpy(emp.zeit, doc["z"] | "", sizeof(emp.zeit) - 1);
+      strncpy(emp.kurz, doc["k"] | "", sizeof(emp.kurz) - 1);
+      strncpy(emp.morgen, doc["m"] | "", sizeof(emp.morgen) - 1);
+      emp.n = 0;
+      for (JsonArrayConst e : doc["g"].as<JsonArrayConst>()) {
+        if (emp.n >= 3) break;
+        auto& g = emp.g[emp.n++];
+        strncpy(g.name, e[0] | "", sizeof(g.name) - 1); g.name[sizeof(g.name) - 1] = ' ';
+        strncpy(g.wann, e[1] | "", sizeof(g.wann) - 1); g.wann[sizeof(g.wann) - 1] = ' ';
+        g.anteil = e[2] | 0; g.gut = (e[3] | 0) != 0;
+      }
+      emp.t = millis();
+      empNeu = true;
     }
     return;
   }

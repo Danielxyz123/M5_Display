@@ -62,7 +62,26 @@ struct Meldungen {                     // Zusammenfassung des ioBroker-Skripts M
 };
 
 extern Werte  w;
+struct Empfehlung {                    // Skript Geraete_Empfehlung
+  uint32_t t = 0;                      // Empfangszeit
+  char     zeit[6] = "", kurz[40] = "", morgen[44] = "";
+  uint8_t  n = 0;
+  struct { char name[16]; char wann[10]; int anteil; bool gut; } g[3];
+};
+
+struct Prognose {                      // PV-Prognose (pvforecast über Skript Geraete_Empfehlung)
+  uint32_t t = 0;                      // Empfangszeit
+  char     zeit[6] = "";
+  float    heute = 0, morgen = 0, bisher = 0;   // kWh; bisher = Prognose bis jetzt
+  int16_t  a[24] = {0}, b[24] = {0};   // Wh je Stunde heute / morgen (Prognose)
+  int16_t  ist[24] = {0};              // Wh je Stunde heute gemessen
+};
+
 extern Meldungen mld;
+extern Prognose prog;
+extern bool   progNeu;
+extern Empfehlung emp;
+extern bool   empNeu;                  // neue Empfehlung → Seite neu zeichnen
 extern Wetter wet;
 extern bool   wetterNeu;               // neue Wetterdaten → Seite neu zeichnen
 

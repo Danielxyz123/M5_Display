@@ -4,7 +4,7 @@
 // Seiten: automatischer Wechsel, Blättern, Zeichnen der aktuellen Seite
 // =============================================================================
 
-// Automatischer Wechsel Solar → Heizung → Wetter → Uhr → Sonne & Mond, dazwischen Smiley/Mond.
+// Automatischer Wechsel Solar → Heizung → Wetter → Uhr → Sonne & Mond → Geräte → PV-Prognose, dazwischen Smiley/Mond.
 // Nach einem Tastendruck bleibt die Seite MANUELL_HALTEN_MS stehen; danach endet die Freigabe
 // von Verlauf/Diagnose und es geht zur Solarseite zurück.
 void handleAutoWechsel() {
@@ -78,6 +78,8 @@ void drawPage() {
     case SEITE_WETTER:   drawWetter(force); break;
     case SEITE_UHR:      drawUhr(force); break;
     case SEITE_ASTRO:    drawAstro(force); break;
+    case SEITE_GERAETE:  drawGeraete(force); break;
+    case SEITE_PROGNOSE: drawPrognose(force); break;
     case SEITE_VERLAUF:  if (force) drawHistory(); break;
     case SEITE_DIAGNOSE: drawDiagnose(); break;
     case SEITE_SMILEY:   if (force) drawSmiley(); break;

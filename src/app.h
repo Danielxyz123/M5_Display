@@ -59,6 +59,8 @@ void verlaufStart();
 void sampleHistory();
 void drawHistory();
 void drawDiagnose();
+void drawGeraete(bool force);          // seite_geraete.cpp
+void drawPrognose(bool force);         // seite_prognose.cpp
 
 // ---- zeichnen ---------------------------------------------------------------
 void drawFieldShadow(int x, int y, int w, int h, int radius, uint16_t shadowColor);

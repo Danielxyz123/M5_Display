@@ -37,11 +37,11 @@ static const FeldDef F_SOC  = {  5, 170, 147, 65,  8, TFT_DARKGREY, TFT_YELLOW, 
 static const FeldDef F_AUT  = {165, 170, 147, 65,  8, TFT_PURPLE,   TFT_MAGENTA, TFT_PINK,       "Autarkie [%]",    238, 177, 2, 1, 200, 2, 2 };
 
 
-// PV-Feld: aktuelle Leistung links, Tagesertrag rechts
+// PV-Feld: aktuelle Leistung links, Tagesertrag rechts, darüber die Prognose für heute
 static void drawPVFeld(const char* leistung, uint16_t farbeLeistung,
-                       const char* heute, uint16_t farbeHeute) {
+                       const char* heute, uint16_t farbeHeute, const char* prognose) {
   char key[32];
-  snprintf(key, sizeof(key), "%s|%s|%u", leistung, heute, farbeHeute);
+  snprintf(key, sizeof(key), "%s|%s|%u|%s", leistung, heute, farbeHeute, prognose);
   if (strcmp(fsPV.text, key) == 0 && fsPV.textColor == farbeLeistung) return;
   strncpy(fsPV.text, key, sizeof(fsPV.text) - 1);
   fsPV.text[sizeof(fsPV.text) - 1] = '\0';
@@ -61,7 +61,14 @@ static void drawPVFeld(const char* leistung, uint16_t farbeLeistung,
   M5.Lcd.drawCentreString(leistung, 105, 40, 2);           // aktuelle Leistung
   M5.Lcd.setTextSize(1);
   M5.Lcd.setTextColor(farbeHeute);
-  M5.Lcd.drawCentreString("heute", 250, 30, 2);            // Tagesertrag
+  char label[32];                                          // "heute (Prog. 4,7)", zu breit → "Prog. 4,7"
+  if (prognose[0]) {
+    snprintf(label, sizeof(label), "heute (Prog. %s)", prognose);
+    if (M5.Lcd.textWidth(label, 2) > 150) snprintf(label, sizeof(label), "Prog. %s", prognose);
+  } else {
+    strcpy(label, "heute");
+  }
+  M5.Lcd.drawCentreString(label, 250, 30, 2);              // Tagesertrag
   M5.Lcd.drawCentreString(heute, 250, 47, 4);              // größere Schrift (26 px)
 }
 
@@ -79,8 +86,12 @@ void drawOverview(bool force) {
   if (w.tPvHeute) { fmtKomma(heute, sizeof(heute), w.pvHeute); strncat(heute, " kWh", sizeof(heute) - strlen(heute) - 1); }
   else            strcpy(heute, "--");
   const bool heuteAktuell = frisch(w.tPvHeute, PV_HEUTE_MAX_AGE_MS) || testMode;
+  // PV-Prognose für heute aus der Wettervorhersage (ioBroker: pvforecast), nur wenn aktuell
+  char prog[8] = "";
+  if (frisch(wet.t, WETTER_MAX_AGE_MS) && wet.nTage > 0 && strcmp(wet.d[0].name, "Heute") == 0 && wet.d[0].pv >= 0)
+    fmtKomma(prog, sizeof(prog), wet.d[0].pv);
   if (feedbackUntil == 0) {                                // Feedback-Anzeige nicht übermalen
-    drawPVFeld(buf, pvAktuell ? TFT_BLACK : TFT_DARKGREY, heute, heuteAktuell ? TFT_BLACK : TFT_DARKGREY);
+    drawPVFeld(buf, pvAktuell ? TFT_BLACK : TFT_DARKGREY, heute, heuteAktuell ? TFT_BLACK : TFT_DARKGREY, prog);
   }
 
   // Netz: Rahmen rot bei > 500 W Bezug oder veraltetem Zählerwert
