@@ -344,8 +344,10 @@ void callbackMqttReceive(char* topic, byte* payload, unsigned int length) {
     return;
   }
   if (strcmp(topic, T_PROGNOSE) == 0) {                // PV-Prognose je Stunde
-    StaticJsonDocument<1024> doc;
-    if (!deserializeJson(doc, payload, length)) {
+    static StaticJsonDocument<3072> doc;                // 72 Zahlen in 3 Feldern: 1 KB reicht nicht
+    const DeserializationError fehler = deserializeJson(doc, payload, length);
+    if (fehler) DEBUG_PRINTF("Prognose-JSON: %s\n", fehler.c_str());
+    if (!fehler) {
       strncpy(prog.zeit, doc["z"] | "", sizeof(prog.zeit) - 1);
       prog.heute = doc["h"] | 0.0f; prog.morgen = doc["m"] | 0.0f; prog.bisher = doc["n"] | 0.0f;
       for (int i = 0; i < 24; i++) { prog.a[i] = doc["a"][i] | 0; prog.b[i] = doc["b"][i] | 0; prog.ist[i] = doc["i"][i] | 0; }
