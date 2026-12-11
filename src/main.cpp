@@ -64,6 +64,7 @@ void loop() {
   sampleHistory();
   pruefeStoerung();
   handleAutoWechsel();
+  lampeTick();
   handleHelligkeit();
 
   // Rückmeldung zum Tastendruck nach kurzer Zeit wieder entfernen (einmalig neu zeichnen)

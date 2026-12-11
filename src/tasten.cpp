@@ -39,7 +39,9 @@ static void seitenTaste(Button& taste, SeitenTaste& st, int schritt, bool heller
     st.naechstesDimmen = now + DIMM_INTERVALL_MS;
   }
   if (taste.wasReleased()) {
-    if (!st.gedimmt && !gesperrt) {
+    if (!st.gedimmt && !gesperrt && page == SEITE_LAMPE) {
+      lampeBlaettern(schritt);                            // Lampenseite: durch die Speicherplätze
+    } else if (!st.gedimmt && !gesperrt) {
       seiteWechseln(schritt);
       // 5 schnelle Klicks hintereinander → alle Smileys nacheinander zeigen
       st.klicks = (now - st.letzterKlick < SERIEN_KLICK_MS) ? st.klicks + 1 : 1;
@@ -75,8 +77,9 @@ void handleButtons() {
   seitenTaste(M5.BtnC, tC, +1, true, kombi);
   if (!M5.BtnA.isPressed() && !M5.BtnC.isPressed()) { kombi = false; kombiErledigt = false; }
 
-  // B (Mitte): Klick = Lampe an/aus, 1,5 s halten = Verlauf/Diagnose freigeben und zur Diagnose;
-  // auf der Diagnoseseite schaltet langes B den Testmodus
+  // B (Mitte): Klick = Lampe an/aus (auf der Lampenseite: gewählten Platz laden),
+  // 1–3 s halten und loslassen = Lampenseite öffnen/schließen,
+  // 3 s halten = Verlauf/Diagnose freigeben und zur Diagnose; auf der Diagnoseseite schaltet langes B den Testmodus
   if (!langB && M5.BtnB.pressedFor(DIAG_PRESS_MS)) {
     langB = true;
     if (page == SEITE_DIAGNOSE) {
@@ -90,7 +93,11 @@ void handleButtons() {
     forceRedraw = true;
   }
   if (M5.BtnB.wasReleased()) {
-    if (!langB) {
+    if (!langB && M5.BtnB.wasReleasefor(LAMPE_PRESS_MS)) {
+      if (page == SEITE_LAMPE) lampeSchliessen(); else lampeOeffnen();
+    } else if (!langB && page == SEITE_LAMPE) {
+      lampeBestaetigen();
+    } else if (!langB) {
       lampOn = !lampOn;
       mqttClient.publish(LAMP_TOPIC_ONOFF, lampOn ? "ON" : "OFF", true);   // retained
       zeigeFeedback(lampOn ? "AN" : "AUS", lampOn ? TFT_GREEN : TFT_RED, 2);

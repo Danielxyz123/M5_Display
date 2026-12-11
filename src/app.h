@@ -11,6 +11,7 @@
 //   seite_*.cpp   je eine Seite: Solar, Heizung, Wetter, Uhr, Sonne & Mond, Verlauf, Diagnose
 //   smiley.cpp    Einblendungen steuern + Morgen-Smiley (animiert)
 //   mond.cpp      Gute-Nacht-Mond (animiert)
+//   lampe.cpp     Küchenlampe: Speicherplätze empfangen, wählen, laden (Seite: seite_lampe.cpp)
 //   astro.cpp     Sonne (Auf-/Untergang, Tageslänge) und Mond (Phase, Voll-/Neumond) berechnen
 //   stoerung.cpp  Störungen erkennen, Alarm (Rahmen blinkt, Sprung zur Diagnose)
 
@@ -55,6 +56,7 @@ void drawHeizung();
 void drawWetter(bool force);
 void drawUhr(bool force);
 void drawAstro(bool force);            // seite_astro.cpp
+void drawLampe(bool force);            // seite_lampe.cpp
 void verlaufStart();
 void sampleHistory();
 void drawHistory();
@@ -84,6 +86,24 @@ bool smileyDemoWeiter();
 void smileyBefehl(const byte* p, unsigned int len);
 void drawMond(uint16_t nr);              // mond.cpp
 void animMond();
+
+// ---- lampe ------------------------------------------------------------------
+struct LampePlatz { char id[10]; char name[24]; char art; uint16_t farbe; };   // art F/E/A, X = Aus
+struct LampeDaten {
+  LampePlatz platz[LAMPE_MAX_PLAETZE];
+  int      n = 0, auswahl = 0;
+  char     aktiv[10] = "";             // aktiver Speicherplatz laut ioBroker
+  bool     an = false;
+  uint32_t t = 0, bestaetigt = 0;      // Empfangszeit, Zeitpunkt der Bestätigung
+  uint8_t  vorher = SEITE_SOLAR;       // Seite vor der Lampenseite
+};
+extern LampeDaten lampe;
+void lampeEmpfangen(const byte* payload, unsigned int length);
+void lampeOeffnen();
+void lampeSchliessen();
+void lampeBlaettern(int schritt);
+void lampeBestaetigen();
+void lampeTick();
 
 // ---- astro ------------------------------------------------------------------
 struct SonneTag { time_t auf, unter, daemmUnter; int laengeMin; };   // Zeiten als Epoche, 0 = findet nicht statt

@@ -20,6 +20,7 @@ void handleAutoWechsel() {
     }
     return;
   }
+  if (page == SEITE_LAMPE) return;                        // Lampenseite: eigener Rücksprung (lampeTick)
   if (autoAngehalten()) return;                           // Wetterwarnung oder Störung: nur noch per Taste
   if (tAlarm != 0 && now - tAlarm < ALARM_HALTEN_MS) return;   // neue Störung: Diagnose stehen lassen
   if (lastButton != 0 && now - lastButton < MANUELL_HALTEN_MS) return;
@@ -83,5 +84,6 @@ void drawPage() {
     case SEITE_VERLAUF:  if (force) drawHistory(); break;
     case SEITE_DIAGNOSE: drawDiagnose(); break;
     case SEITE_SMILEY:   if (force) drawSmiley(); break;
+    case SEITE_LAMPE:    drawLampe(force); break;
   }
 }

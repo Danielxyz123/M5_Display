@@ -27,12 +27,14 @@ Blättern mit den Tasten geht weiterhin. Sind Warnung und Störung vorbei, wechs
 
 | Taste | Klick (< 0,5 s) | Halten |
 |---|---|---|
-| A (links) | Seite zurück | Lampe dunkler (alle 0,4 s) |
-| B (Mitte) | Lampe an/aus | 1,5 s: Verlauf/Diagnose freigeben (Sprung zur Diagnose); auf der Diagnose: Testmodus |
-| C (rechts) | Seite vor | Lampe heller (alle 0,4 s) |
+| A (links) | Seite zurück · auf der Lampenseite: Speicherplatz zurück | Lampe dunkler (alle 0,4 s) |
+| B (Mitte) | Lampe an/aus (mit der zuletzt gewählten Einstellung) · auf der Lampenseite: gewählten Platz laden | 1–3 s und loslassen: Lampenseite öffnen/schließen · 3 s: Verlauf/Diagnose freigeben (auf der Diagnose: Testmodus) |
+| C (rechts) | Seite vor · auf der Lampenseite: Speicherplatz vor | Lampe heller (alle 0,4 s) |
 | A + C | – | 3 s: Display dimmen |
 
 Nach einem Tastendruck bleibt die Seite 1 min stehen, danach endet auch die Freigabe von Verlauf/Diagnose.
+
+**Lampenseite „Küchenlampe“** (`lampe.cpp`, `seite_lampe.cpp`): nur per Taste B, nie im automatischen Wechsel. Zeigt die Speicherplätze der Lampe aus der Licht-Seite (Farbpunkt, Name, „aktiv“/„fest“/„Effekt“/„Ablauf“) und „Aus“. Nach dem Laden kurz „geladen“, dann zurück zur vorherigen Seite; ohne Taste nach 1 min zurück. Daten: Skript `Govee/05_M5` im ioBroker (Repo *IO-Broker-haus-energie-heizung*, Doku `docs/Govee-Lichtsteuerung.md`).
 
 ## Daten (MQTT)
 
@@ -46,7 +48,9 @@ Nach einem Tastendruck bleibt die Seite 1 min stehen, danach endet auch die Frei
 | `sensor1/temperature` | Wohnzimmersensor | °C |
 | `Wetter/vorhersage` | Skript `WetterMqttDisplay` | JSON: `n` jetzt, `h` Stunden, `d` Tage, `g` Glätte, `w` DWD-Warnung |
 | `Meldungen/zusammenfassung` | Skript `Meldungen` | Anzahl Störungen/Warnungen/Infos und wichtigste Meldung; Diagnoseseite Zeile „Meldungen“ |
-| `lampe/wohnzimmer/*` | Display → ioBroker | Lampe an/aus, Helligkeit ±10 |
+| `lampe/wohnzimmer/set`, `brightness_set` | Display → ioBroker | Lampe an/aus (B), Helligkeit ±10 (A/C halten) |
+| `lampe/wohnzimmer/speicher` | Skript `Govee/05_M5` → Display | Speicherplätze der Lampe (JSON), aktiver Platz, an/aus |
+| `lampe/wohnzimmer/speicher_set` | Display → ioBroker | gewählten Platz laden oder `aus` |
 | `M5Display/online`, `M5Display/diag` | Display | Lebenszeichen, Diagnose |
 
 Sonne und Mond rechnet das Display selbst (`astro.cpp`, Standort `ORT_LAT/ORT_LON` in `config.h`).

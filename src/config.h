@@ -37,7 +37,8 @@
 #define MQTT_STILL_MS        30000     // so lange keine Nachricht trotz "verbunden" -> neu verbinden
 #define DIAG_PUBLISH_MS      60000     // eigene Verbindungswerte an ioBroker melden
 #define LONG_PRESS_MS        3000      // so lange A + C halten: Display dimmen
-#define DIAG_PRESS_MS        1500      // so lange B halten: Verlauf/Diagnose freigeben
+#define LAMPE_PRESS_MS       1000      // B so lange halten (und vor DIAG_PRESS_MS loslassen): Lampenseite
+#define DIAG_PRESS_MS        3000      // so lange B halten: Verlauf/Diagnose freigeben
 #define KLICK_MAX_MS         500       // kürzer = Klick, länger gehalten = Lampe dimmen
 #define DIMM_INTERVALL_MS    400       // beim Halten alle 400 ms eine Helligkeitsstufe
 #define FEEDBACK_MS          800
@@ -110,6 +111,7 @@
 #define SEITE_DIAGNOSE       8
 #define SEITEN               9
 #define SEITE_SMILEY         9         // Smiley/Mond-Einblendung, nicht per Taste erreichbar
+#define SEITE_LAMPE          10        // Speicherplätze der Küchenlampe, nur per Taste B (halten)
 #define AUTO_SEITEN          7         // Solar → Heizung → Wetter → Uhr → Sonne & Mond → Geräte → PV-Prognose wechseln automatisch
 
 // Standort für Sonne und Mond (Melle, wie pvforecast im ioBroker)
@@ -141,6 +143,11 @@
 // === LAMPE STEUERUNG ÜBER TASTEN ===
 #define LAMP_TOPIC_ONOFF        "lampe/wohnzimmer/set"            // ioBroker: ON / OFF (retained)
 #define LAMP_TOPIC_BRIGHTNESS   "lampe/wohnzimmer/brightness_set" // ioBroker: +10 oder -10
+#define LAMP_TOPIC_SPEICHER     "lampe/wohnzimmer/speicher"       // ioBroker → M5: Speicherplätze (JSON, Skript Govee/05_M5)
+#define LAMP_TOPIC_WAHL         "lampe/wohnzimmer/speicher_set"   // M5 → ioBroker: Platz-ID laden oder "aus"
+#define LAMPE_MAX_PLAETZE       10
+#define LAMPE_ZURUECK_MS        1500      // nach dem Laden so lange "geladen" zeigen, dann zurück
+#define LAMPE_HALTEN_MS         60000     // Lampenseite ohne Taste so lange offen
 
 #define SERIEN_KLICK_MS      600       // Abstand zwischen Klicks einer Serie (5x A/C = Smiley-Demo)
 #define OTA_HOSTNAME         "m5display"

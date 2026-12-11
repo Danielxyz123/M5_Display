@@ -1,0 +1,64 @@
+#include "app.h"
+
+// =============================================================================
+// Lampenseite: Speicherplätze der Küchenlampe, Auswahl mit A/C, laden mit B
+// =============================================================================
+#define LA_FELD    0x18E3
+#define LA_RAHMEN  TFT_DARKCYAN
+#define LA_ZEILEN  5                       // sichtbare Einträge
+
+static void zeile(int y, const LampePlatz& p, bool gewaehlt, bool aktiv) {
+  const int x = 10, w = 300, h = 30;
+  M5.Lcd.fillRoundRect(x, y, w, h, 7, gewaehlt ? TFT_DARKCYAN : LA_FELD);
+  if (gewaehlt) M5.Lcd.drawRoundRect(x, y, w, h, 7, TFT_WHITE);
+  // Farbmuster
+  if (p.art == 'X') { M5.Lcd.drawCircle(x + 20, y + 15, 9, TFT_LIGHTGREY); M5.Lcd.drawLine(x + 14, y + 21, x + 26, y + 9, TFT_LIGHTGREY); }
+  else {
+    M5.Lcd.fillCircle(x + 20, y + 15, 9, p.farbe);
+    M5.Lcd.drawCircle(x + 20, y + 15, 9, TFT_LIGHTGREY);
+  }
+  M5.Lcd.setTextSize(1);
+  M5.Lcd.setTextColor(TFT_WHITE);
+  M5.Lcd.drawString(p.name, x + 38, y + 7, 2);
+  const char* art = p.art == 'E' ? "Effekt" : p.art == 'A' ? "Ablauf" : !strcmp(p.id, "fest") ? "fest" : "";
+  M5.Lcd.setTextColor(gewaehlt ? TFT_WHITE : TFT_LIGHTGREY);
+  if (aktiv) M5.Lcd.drawRightString("aktiv", x + w - 10, y + 8, 2);
+  else if (*art) M5.Lcd.drawRightString(art, x + w - 10, y + 8, 2);
+}
+
+void drawLampe(bool force) {
+  if (!force) return;                     // neu gezeichnet wird nur bei Änderung (forceRedraw)
+  M5.Lcd.setTextSize(1);
+  M5.Lcd.setTextColor(TFT_WHITE);
+  M5.Lcd.drawString("Kuechenlampe", 12, 10, 4);
+  if (lampe.t) {
+    M5.Lcd.setTextColor(lampe.an ? TFT_GREEN : TFT_LIGHTGREY);
+    M5.Lcd.drawRightString(lampe.an ? "AN" : "AUS", 306, 14, 2);
+  }
+  if (lampe.n <= 0) {
+    M5.Lcd.setTextColor(TFT_LIGHTGREY);
+    M5.Lcd.drawCentreString("Keine Speicherplaetze empfangen", 160, 100, 2);
+    M5.Lcd.drawCentreString("(Skript Govee/05_M5 im ioBroker)", 160, 122, 2);
+  } else {
+    int erste = lampe.auswahl - LA_ZEILEN / 2;
+    if (erste > lampe.n - LA_ZEILEN) erste = lampe.n - LA_ZEILEN;
+    if (erste < 0) erste = 0;
+    for (int i = 0; i < LA_ZEILEN && erste + i < lampe.n; i++) {
+      const int k = erste + i;
+      zeile(44 + i * 33, lampe.platz[k], k == lampe.auswahl, !strcmp(lampe.platz[k].id, lampe.aktiv));
+    }
+    if (erste > 0) M5.Lcd.fillTriangle(160, 38, 154, 42, 166, 42, TFT_LIGHTGREY);
+    if (erste + LA_ZEILEN < lampe.n) M5.Lcd.fillTriangle(160, 214, 154, 210, 166, 210, TFT_LIGHTGREY);
+  }
+  // Fußzeile: Tastenbelegung bzw. Bestätigung
+  M5.Lcd.fillRect(6, 216, 308, 20, TFT_NAVY);
+  if (lampe.bestaetigt) {
+    M5.Lcd.setTextColor(TFT_GREEN);
+    M5.Lcd.drawCentreString(strcmp(lampe.platz[lampe.auswahl].id, "aus") ? "geladen" : "ausgeschaltet", 160, 218, 2);
+  } else {
+    M5.Lcd.setTextColor(TFT_LIGHTGREY);
+    M5.Lcd.drawString("< A", 30, 218, 2);
+    M5.Lcd.drawCentreString("B = laden", 160, 218, 2);
+    M5.Lcd.drawRightString("C >", 290, 218, 2);
+  }
+}
