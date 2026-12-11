@@ -27,14 +27,14 @@ Blättern mit den Tasten geht weiterhin. Sind Warnung und Störung vorbei, wechs
 
 | Taste | Klick (< 0,5 s) | Halten |
 |---|---|---|
-| A (links) | Seite zurück · auf der Lampenseite: Speicherplatz zurück | Lampe dunkler (alle 0,4 s) |
+| A (links) | Seite zurück · auf der Lampenseite: Eintrag zurück | Lampe dunkler (alle 0,4 s) |
 | B (Mitte) | Lampe an/aus (mit der zuletzt gewählten Einstellung) · auf der Lampenseite: gewählten Platz laden | 1–3 s und loslassen: Lampenseite öffnen/schließen · 3 s: Verlauf/Diagnose freigeben (auf der Diagnose: Testmodus) |
-| C (rechts) | Seite vor · auf der Lampenseite: Speicherplatz vor | Lampe heller (alle 0,4 s) |
+| C (rechts) | Seite vor · auf der Lampenseite: Eintrag vor | Lampe heller (alle 0,4 s) |
 | A + C | – | 3 s: Display dimmen |
 
 Nach einem Tastendruck bleibt die Seite 1 min stehen, danach endet auch die Freigabe von Verlauf/Diagnose.
 
-**Lampenseite „Küchenlampe“** (`lampe.cpp`, `seite_lampe.cpp`): beim Blättern mit A/C nach den automatischen Seiten oder per B 1–3 s, nie im automatischen Wechsel. A/C blättern dort durch die Plätze; über den ersten/letzten Eintrag hinaus geht es zur Nachbarseite. Zeigt die Speicherplätze der Lampe aus der Licht-Seite (Farbpunkt, Name, „aktiv“/„fest“/„Effekt“/„Ablauf“) und „Aus“. Nach dem Laden steht „geladen“; 10 s nach dem letzten Tastendruck zurück zur vorherigen Seite. Farbleiste je Segment in der Lichtfarbe (nicht abgedunkelt), Helligkeit als Zahl rechts. Daten: Skript `Govee/05_M5` im ioBroker (Repo *IO-Broker-haus-energie-heizung*, Doku `docs/Govee-Lichtsteuerung.md`).
+**Lampenseite „Küchenlampe“** (`lampe.cpp`, `seite_lampe.cpp`): beim Blättern mit A/C nach den automatischen Seiten oder per B 1–3 s, nie im automatischen Wechsel. A/C blättern dort im Kreis durch die Einträge; am Ende stehen „Aus“ und „Zurueck“ (mit B bestätigen = Seite verlassen). Die Liste ist dynamisch (alle Speicherplätze der Lampe, bis 16) und scrollt. Zeigt die Speicherplätze der Lampe aus der Licht-Seite (Farbpunkt, Name, „aktiv“/„fest“/„Effekt“/„Ablauf“) und „Aus“. Nach dem Laden steht „geladen“; 10 s nach dem letzten Tastendruck zurück zur vorherigen Seite. Farbleiste je Segment in der Lichtfarbe (nicht abgedunkelt), Helligkeit als Zahl rechts. Daten: Skript `Govee/05_M5` im ioBroker (Repo *IO-Broker-haus-energie-heizung*, Doku `docs/Govee-Lichtsteuerung.md`).
 
 ## Daten (MQTT)
 

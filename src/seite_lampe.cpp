@@ -13,6 +13,10 @@ static void zeile(int y, const LampePlatz& p, bool gewaehlt, bool aktiv) {
   if (gewaehlt) M5.Lcd.drawRoundRect(x, y, w, h, 7, TFT_WHITE);
   // Farbmuster: je Segment ein Streifen, ungefähr wie die Lampe leuchtet
   if (p.art == 'X') { M5.Lcd.drawCircle(x + 20, y + 15, 9, TFT_LIGHTGREY); M5.Lcd.drawLine(x + 14, y + 21, x + 26, y + 9, TFT_LIGHTGREY); }
+  else if (p.art == 'Z') {                                  // Zurück-Pfeil
+    M5.Lcd.fillTriangle(x + 10, y + 15, x + 18, y + 8, x + 18, y + 22, TFT_LIGHTGREY);
+    M5.Lcd.fillRect(x + 18, y + 12, 12, 6, TFT_LIGHTGREY);
+  }
   else {
     const int fx = x + 6, fy = y + 6, fw = 27, fh = 18, n = p.nf ? p.nf : 1;
     for (int i = 0; i < n; i++) {
@@ -65,7 +69,7 @@ void drawLampe(bool force) {
   } else {
     M5.Lcd.setTextColor(TFT_LIGHTGREY);
     M5.Lcd.drawString("< A", 30, 218, 2);
-    M5.Lcd.drawCentreString("B = laden", 160, 218, 2);
+    M5.Lcd.drawCentreString(!strcmp(lampe.platz[lampe.auswahl].id, "zurueck") ? "B = zurueck" : "B = laden", 160, 218, 2);
     M5.Lcd.drawRightString("C >", 290, 218, 2);
   }
 }

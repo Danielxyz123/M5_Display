@@ -145,7 +145,7 @@
 #define LAMP_TOPIC_BRIGHTNESS   "lampe/wohnzimmer/brightness_set" // ioBroker: +10 oder -10
 #define LAMP_TOPIC_SPEICHER     "lampe/wohnzimmer/speicher"       // ioBroker → M5: Speicherplätze (JSON, Skript Govee/05_M5)
 #define LAMP_TOPIC_WAHL         "lampe/wohnzimmer/speicher_set"   // M5 → ioBroker: Platz-ID laden oder "aus"
-#define LAMPE_MAX_PLAETZE       10
+#define LAMPE_MAX_PLAETZE       18        // Einträge auf der Lampenseite inkl. "Aus" und "Zurueck" (Liste scrollt)
 #define LAMPE_HALTEN_MS         10000     // Lampenseite: so lange nach dem letzten Tastendruck, dann zurück
 
 #define SERIEN_KLICK_MS      600       // Abstand zwischen Klicks einer Serie (5x A/C = Smiley-Demo)

@@ -4,8 +4,9 @@
 // Lampe (Govee über ioBroker-Skript Govee/05_M5): Speicherplätze empfangen, auswählen, laden
 //   Liste kommt per MQTT (LAMP_TOPIC_SPEICHER), Auswahl geht als Platz-ID an LAMP_TOPIC_WAHL.
 //   Erreichbar mit A/C beim Blättern (nie automatisch) oder B 1–3 s halten.
-//   A/C = durch die Plätze (über das Listenende hinaus zur Nachbarseite), B = laden;
-//   LAMPE_HALTEN_MS nach dem letzten Tastendruck zurück zur vorherigen Seite.
+//   A/C = durch die Einträge (im Kreis), B = laden; am Ende "Aus" und "Zurueck" (B = Seite verlassen).
+//   LAMPE_HALTEN_MS nach dem letzten Tastendruck ebenfalls zurück zur vorherigen Seite.
+//   Die Liste ist dynamisch: so viele Plätze, wie das Skript schickt (bis LAMPE_MAX_PLAETZE - 2), sie scrollt.
 // =============================================================================
 LampeDaten lampe;
 
@@ -17,11 +18,11 @@ static uint16_t farbe565(const char* hex) {
 
 // JSON {"l":[[id,name,art,farbe],...],"a":aktiv,"an":true}
 void lampeEmpfangen(const byte* payload, unsigned int length) {
-  DynamicJsonDocument doc(2048);
+  DynamicJsonDocument doc(4096);
   if (deserializeJson(doc, payload, length)) { DEBUG_PRINT(F("Lampen-JSON fehlerhaft\n")); return; }
   lampe.n = 0;
   for (JsonArrayConst e : doc["l"].as<JsonArrayConst>()) {
-    if (lampe.n >= LAMPE_MAX_PLAETZE - 1) break;               // ein Platz bleibt für "Aus"
+    if (lampe.n >= LAMPE_MAX_PLAETZE - 2) break;               // zwei Plätze bleiben für "Aus" und "Zurueck"
     LampePlatz& p = lampe.platz[lampe.n++];
     strncpy(p.id, e[0] | "", sizeof(p.id) - 1);     p.id[sizeof(p.id) - 1] = '\0';
     strncpy(p.name, e[1] | "", sizeof(p.name) - 1); p.name[sizeof(p.name) - 1] = '\0';
@@ -32,8 +33,11 @@ void lampeEmpfangen(const byte* payload, unsigned int length) {
     if (!p.nf) p.farbe[p.nf++] = TFT_DARKGREY;
     p.bri = e[4] | -1;
   }
-  LampePlatz& aus = lampe.platz[lampe.n++];                   // fester letzter Eintrag
+  LampePlatz& aus = lampe.platz[lampe.n++];                   // feste letzte Einträge
   strcpy(aus.id, "aus"); strcpy(aus.name, "Aus"); aus.art = 'X'; aus.nf = 1; aus.farbe[0] = TFT_BLACK; aus.bri = -1;
+  LampePlatz& zur = lampe.platz[lampe.n++];
+  strcpy(zur.id, "zurueck"); strcpy(zur.name, "Zurueck"); zur.art = 'Z'; zur.nf = 1; zur.farbe[0] = TFT_NAVY; zur.bri = -1;
+  if (lampe.auswahl >= lampe.n) lampe.auswahl = lampe.n - 1;
   strncpy(lampe.aktiv, doc["a"] | "", sizeof(lampe.aktiv) - 1);
   lampe.an = doc["an"] | false;
   lampe.t = millis();
@@ -45,11 +49,11 @@ static int indexVon(const char* id) {
   return -1;
 }
 
-// vonHinten: beim Zurückblättern mit A auf dem letzten Eintrag beginnen
+// Auswahl beginnt beim aktiven Platz (sonst beim ersten); vonHinten (mit A erreicht) beim Eintrag vor "Aus"
 void lampeOeffnen(bool vonHinten) {
   if (page != SEITE_LAMPE) lampe.vorher = page;
   const int a = indexVon(lampe.aktiv);
-  lampe.auswahl = vonHinten ? (lampe.n > 0 ? lampe.n - 1 : 0) : (a >= 0 ? a : 0);
+  lampe.auswahl = a >= 0 ? a : (vonHinten && lampe.n > 2 ? lampe.n - 3 : 0);
   lampe.bestaetigt = 0;
   page = SEITE_LAMPE;
   lastPageSwitch = millis();
@@ -62,11 +66,10 @@ void lampeSchliessen() {
   forceRedraw = true;
 }
 
-// A/C auf der Lampenseite: durch die Plätze; über den ersten/letzten Eintrag hinaus zur Nachbarseite
+// A/C auf der Lampenseite: durch die Einträge, im Kreis (verlassen nur über "Zurueck" oder nach Zeit)
 void lampeBlaettern(int schritt) {
-  const int neu = lampe.auswahl + schritt;
-  if (lampe.n <= 0 || neu < 0 || neu >= lampe.n) { seiteWechseln(schritt); return; }
-  lampe.auswahl = neu;
+  if (lampe.n <= 0) return;
+  lampe.auswahl = (lampe.auswahl + lampe.n + schritt) % lampe.n;
   lampe.bestaetigt = 0;
   forceRedraw = true;
 }
@@ -74,6 +77,7 @@ void lampeBlaettern(int schritt) {
 void lampeBestaetigen() {
   if (lampe.n <= 0) return;
   const LampePlatz& p = lampe.platz[lampe.auswahl];
+  if (!strcmp(p.id, "zurueck")) { lampeSchliessen(); return; }
   mqttClient.publish(LAMP_TOPIC_WAHL, p.id, false);
   if (strcmp(p.id, "aus") != 0) strncpy(lampe.aktiv, p.id, sizeof(lampe.aktiv) - 1);
   lampe.bestaetigt = millis();
