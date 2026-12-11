@@ -88,7 +88,7 @@ void drawMond(uint16_t nr);              // mond.cpp
 void animMond();
 
 // ---- lampe ------------------------------------------------------------------
-struct LampePlatz { char id[10]; char name[24]; char art; uint8_t nf; uint16_t farbe[3]; };   // art F/E/A, X = Aus; Farbe je Segment
+struct LampePlatz { char id[10]; char name[24]; char art; uint8_t nf; uint16_t farbe[3]; int8_t bri; };   // art F/E/A, X = Aus; Farbe je Segment; bri % (-1 unbekannt)
 struct LampeDaten {
   LampePlatz platz[LAMPE_MAX_PLAETZE];
   int      n = 0, auswahl = 0;

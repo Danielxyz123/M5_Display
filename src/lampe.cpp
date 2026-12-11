@@ -30,9 +30,10 @@ void lampeEmpfangen(const byte* payload, unsigned int length) {
     if (e[3].is<JsonArrayConst>()) { for (JsonVariantConst f : e[3].as<JsonArrayConst>()) if (p.nf < 3) p.farbe[p.nf++] = farbe565(f | ""); }
     else p.farbe[p.nf++] = farbe565(e[3] | "");
     if (!p.nf) p.farbe[p.nf++] = TFT_DARKGREY;
+    p.bri = e[4] | -1;
   }
   LampePlatz& aus = lampe.platz[lampe.n++];                   // fester letzter Eintrag
-  strcpy(aus.id, "aus"); strcpy(aus.name, "Aus"); aus.art = 'X'; aus.nf = 1; aus.farbe[0] = TFT_BLACK;
+  strcpy(aus.id, "aus"); strcpy(aus.name, "Aus"); aus.art = 'X'; aus.nf = 1; aus.farbe[0] = TFT_BLACK; aus.bri = -1;
   strncpy(lampe.aktiv, doc["a"] | "", sizeof(lampe.aktiv) - 1);
   lampe.an = doc["an"] | false;
   lampe.t = millis();

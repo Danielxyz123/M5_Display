@@ -24,10 +24,13 @@ static void zeile(int y, const LampePlatz& p, bool gewaehlt, bool aktiv) {
   M5.Lcd.setTextSize(1);
   M5.Lcd.setTextColor(TFT_WHITE);
   M5.Lcd.drawString(p.name, x + 44, y + 7, 2);
-  const char* art = p.art == 'E' ? "Effekt" : p.art == 'A' ? "Ablauf" : !strcmp(p.id, "fest") ? "fest" : "";
+  // rechts: Helligkeit und Hinweis (aktiv / fest / Effekt / Ablauf)
+  const char* art = aktiv ? "aktiv" : p.art == 'E' ? "Effekt" : p.art == 'A' ? "Ablauf" : !strcmp(p.id, "fest") ? "fest" : "";
+  char rechts[24];
+  if (p.bri >= 0) snprintf(rechts, sizeof(rechts), *art ? "%d %%  %s" : "%d %%", p.bri, art);
+  else snprintf(rechts, sizeof(rechts), "%s", art);
   M5.Lcd.setTextColor(gewaehlt ? TFT_WHITE : TFT_LIGHTGREY);
-  if (aktiv) M5.Lcd.drawRightString("aktiv", x + w - 10, y + 8, 2);
-  else if (*art) M5.Lcd.drawRightString(art, x + w - 10, y + 8, 2);
+  if (*rechts) M5.Lcd.drawRightString(rechts, x + w - 10, y + 8, 2);
 }
 
 void drawLampe(bool force) {
