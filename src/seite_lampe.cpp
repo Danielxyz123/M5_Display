@@ -11,15 +11,19 @@ static void zeile(int y, const LampePlatz& p, bool gewaehlt, bool aktiv) {
   const int x = 10, w = 300, h = 30;
   M5.Lcd.fillRoundRect(x, y, w, h, 7, gewaehlt ? TFT_DARKCYAN : LA_FELD);
   if (gewaehlt) M5.Lcd.drawRoundRect(x, y, w, h, 7, TFT_WHITE);
-  // Farbmuster
+  // Farbmuster: je Segment ein Streifen, ungefähr wie die Lampe leuchtet
   if (p.art == 'X') { M5.Lcd.drawCircle(x + 20, y + 15, 9, TFT_LIGHTGREY); M5.Lcd.drawLine(x + 14, y + 21, x + 26, y + 9, TFT_LIGHTGREY); }
   else {
-    M5.Lcd.fillCircle(x + 20, y + 15, 9, p.farbe);
-    M5.Lcd.drawCircle(x + 20, y + 15, 9, TFT_LIGHTGREY);
+    const int fx = x + 6, fy = y + 6, fw = 27, fh = 18, n = p.nf ? p.nf : 1;
+    for (int i = 0; i < n; i++) {
+      const int a = fx + fw * i / n, b = fx + fw * (i + 1) / n;
+      M5.Lcd.fillRect(a, fy, b - a, fh, p.farbe[i]);
+    }
+    M5.Lcd.drawRoundRect(fx - 1, fy - 1, fw + 2, fh + 2, 3, TFT_LIGHTGREY);
   }
   M5.Lcd.setTextSize(1);
   M5.Lcd.setTextColor(TFT_WHITE);
-  M5.Lcd.drawString(p.name, x + 38, y + 7, 2);
+  M5.Lcd.drawString(p.name, x + 44, y + 7, 2);
   const char* art = p.art == 'E' ? "Effekt" : p.art == 'A' ? "Ablauf" : !strcmp(p.id, "fest") ? "fest" : "";
   M5.Lcd.setTextColor(gewaehlt ? TFT_WHITE : TFT_LIGHTGREY);
   if (aktiv) M5.Lcd.drawRightString("aktiv", x + w - 10, y + 8, 2);

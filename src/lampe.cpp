@@ -4,8 +4,8 @@
 // Lampe (Govee über ioBroker-Skript Govee/05_M5): Speicherplätze empfangen, auswählen, laden
 //   Liste kommt per MQTT (LAMP_TOPIC_SPEICHER), Auswahl geht als Platz-ID an LAMP_TOPIC_WAHL.
 //   Erreichbar mit A/C beim Blättern (nie automatisch) oder B 1–3 s halten.
-//   A/C = durch die Plätze (über das Listenende hinaus zur Nachbarseite), B = laden, danach zurück zur
-//   vorherigen Seite; ohne Taste nach LAMPE_HALTEN_MS zurück.
+//   A/C = durch die Plätze (über das Listenende hinaus zur Nachbarseite), B = laden;
+//   LAMPE_HALTEN_MS nach dem letzten Tastendruck zurück zur vorherigen Seite.
 // =============================================================================
 LampeDaten lampe;
 
@@ -26,10 +26,13 @@ void lampeEmpfangen(const byte* payload, unsigned int length) {
     strncpy(p.id, e[0] | "", sizeof(p.id) - 1);     p.id[sizeof(p.id) - 1] = '\0';
     strncpy(p.name, e[1] | "", sizeof(p.name) - 1); p.name[sizeof(p.name) - 1] = '\0';
     p.art = (e[2] | "F")[0];
-    p.farbe = farbe565(e[3] | "");
+    p.nf = 0;                                                  // Anzeigefarben je Segment (Skript rechnet Kelvin + Helligkeit ein)
+    if (e[3].is<JsonArrayConst>()) { for (JsonVariantConst f : e[3].as<JsonArrayConst>()) if (p.nf < 3) p.farbe[p.nf++] = farbe565(f | ""); }
+    else p.farbe[p.nf++] = farbe565(e[3] | "");
+    if (!p.nf) p.farbe[p.nf++] = TFT_DARKGREY;
   }
   LampePlatz& aus = lampe.platz[lampe.n++];                   // fester letzter Eintrag
-  strcpy(aus.id, "aus"); strcpy(aus.name, "Aus"); aus.art = 'X'; aus.farbe = TFT_BLACK;
+  strcpy(aus.id, "aus"); strcpy(aus.name, "Aus"); aus.art = 'X'; aus.nf = 1; aus.farbe[0] = TFT_BLACK;
   strncpy(lampe.aktiv, doc["a"] | "", sizeof(lampe.aktiv) - 1);
   lampe.an = doc["an"] | false;
   lampe.t = millis();
@@ -76,10 +79,12 @@ void lampeBestaetigen() {
   forceRedraw = true;
 }
 
-// in loop(): nach dem Bestätigen kurz anzeigen, dann zurück; ohne Taste nach LAMPE_HALTEN_MS zurück
+// in loop(): LAMPE_HALTEN_MS nach dem letzten Tastendruck zurück zur vorherigen Seite
 void lampeTick() {
   if (page != SEITE_LAMPE) return;
-  const uint32_t now = millis();
-  if (lampe.bestaetigt && now - lampe.bestaetigt >= LAMPE_ZURUECK_MS) { lampe.bestaetigt = 0; lampeSchliessen(); return; }
-  if (lastButton != 0 && now - lastButton >= LAMPE_HALTEN_MS) lampeSchliessen();
+  const uint32_t seit = lastButton ? lastButton : lastPageSwitch;
+  if (millis() - seit >= LAMPE_HALTEN_MS && !M5.BtnA.isPressed() && !M5.BtnB.isPressed() && !M5.BtnC.isPressed()) {
+    lampe.bestaetigt = 0;
+    lampeSchliessen();
+  }
 }

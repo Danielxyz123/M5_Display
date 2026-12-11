@@ -146,8 +146,7 @@
 #define LAMP_TOPIC_SPEICHER     "lampe/wohnzimmer/speicher"       // ioBroker → M5: Speicherplätze (JSON, Skript Govee/05_M5)
 #define LAMP_TOPIC_WAHL         "lampe/wohnzimmer/speicher_set"   // M5 → ioBroker: Platz-ID laden oder "aus"
 #define LAMPE_MAX_PLAETZE       10
-#define LAMPE_ZURUECK_MS        1500      // nach dem Laden so lange "geladen" zeigen, dann zurück
-#define LAMPE_HALTEN_MS         60000     // Lampenseite ohne Taste so lange offen
+#define LAMPE_HALTEN_MS         10000     // Lampenseite: so lange nach dem letzten Tastendruck, dann zurück
 
 #define SERIEN_KLICK_MS      600       // Abstand zwischen Klicks einer Serie (5x A/C = Smiley-Demo)
 #define OTA_HOSTNAME         "m5display"
