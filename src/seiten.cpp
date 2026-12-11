@@ -52,11 +52,19 @@ bool autoAngehalten() {
       || (frisch(mld.t, MELDUNGEN_MAX_AGE_MS) && mld.stoerung > 0);
 }
 
+// Reihenfolge beim Blättern mit A/C: automatische Seiten, dann die Lampenseite (nie automatisch),
+// mit Freigabe (B 3 s) zusätzlich Verlauf und Diagnose
 void seiteWechseln(int schritt) {
-  const int n = diagFrei ? SEITEN : AUTO_SEITEN;           // ohne Freigabe nur die automatischen Seiten
-  if (page >= n) page = SEITE_SOLAR;
-  page = (page + n + schritt) % n;
+  uint8_t folge[SEITEN + 1]; int n = 0;
+  for (int s = 0; s < AUTO_SEITEN; s++) folge[n++] = s;
+  folge[n++] = SEITE_LAMPE;
+  if (diagFrei) for (int s = AUTO_SEITEN; s < SEITEN; s++) folge[n++] = s;
+  int i = 0;
+  for (int k = 0; k < n; k++) if (folge[k] == page) i = k;
+  const uint8_t ziel = folge[(i + n + schritt) % n];
   smileyDemo = 0;                                          // manuelles Blättern beendet die Demo
+  if (ziel == SEITE_LAMPE) { lampeOeffnen(schritt < 0); return; }
+  page = ziel;
   lastPageSwitch = millis();
   forceRedraw = true;
 }

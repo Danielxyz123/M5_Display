@@ -99,7 +99,7 @@ struct LampeDaten {
 };
 extern LampeDaten lampe;
 void lampeEmpfangen(const byte* payload, unsigned int length);
-void lampeOeffnen();
+void lampeOeffnen(bool vonHinten = false);
 void lampeSchliessen();
 void lampeBlaettern(int schritt);
 void lampeBestaetigen();

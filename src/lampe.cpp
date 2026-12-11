@@ -3,8 +3,9 @@
 // =============================================================================
 // Lampe (Govee über ioBroker-Skript Govee/05_M5): Speicherplätze empfangen, auswählen, laden
 //   Liste kommt per MQTT (LAMP_TOPIC_SPEICHER), Auswahl geht als Platz-ID an LAMP_TOPIC_WAHL.
-//   Lampenseite: nur per Taste B (halten) erreichbar, nie im automatischen Wechsel.
-//   A/C = blättern, B = laden, danach zurück zur vorherigen Seite; ohne Taste nach LAMPE_HALTEN_MS zurück.
+//   Erreichbar mit A/C beim Blättern (nie automatisch) oder B 1–3 s halten.
+//   A/C = durch die Plätze (über das Listenende hinaus zur Nachbarseite), B = laden, danach zurück zur
+//   vorherigen Seite; ohne Taste nach LAMPE_HALTEN_MS zurück.
 // =============================================================================
 LampeDaten lampe;
 
@@ -40,10 +41,11 @@ static int indexVon(const char* id) {
   return -1;
 }
 
-void lampeOeffnen() {
+// vonHinten: beim Zurückblättern mit A auf dem letzten Eintrag beginnen
+void lampeOeffnen(bool vonHinten) {
   if (page != SEITE_LAMPE) lampe.vorher = page;
   const int a = indexVon(lampe.aktiv);
-  lampe.auswahl = a >= 0 ? a : 0;
+  lampe.auswahl = vonHinten ? (lampe.n > 0 ? lampe.n - 1 : 0) : (a >= 0 ? a : 0);
   lampe.bestaetigt = 0;
   page = SEITE_LAMPE;
   lastPageSwitch = millis();
@@ -56,9 +58,11 @@ void lampeSchliessen() {
   forceRedraw = true;
 }
 
+// A/C auf der Lampenseite: durch die Plätze; über den ersten/letzten Eintrag hinaus zur Nachbarseite
 void lampeBlaettern(int schritt) {
-  if (lampe.n <= 0) return;
-  lampe.auswahl = (lampe.auswahl + lampe.n + schritt) % lampe.n;
+  const int neu = lampe.auswahl + schritt;
+  if (lampe.n <= 0 || neu < 0 || neu >= lampe.n) { seiteWechseln(schritt); return; }
+  lampe.auswahl = neu;
   lampe.bestaetigt = 0;
   forceRedraw = true;
 }

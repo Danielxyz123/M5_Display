@@ -111,7 +111,7 @@
 #define SEITE_DIAGNOSE       8
 #define SEITEN               9
 #define SEITE_SMILEY         9         // Smiley/Mond-Einblendung, nicht per Taste erreichbar
-#define SEITE_LAMPE          10        // Speicherplätze der Küchenlampe, nur per Taste B (halten)
+#define SEITE_LAMPE          10        // Speicherplätze der Küchenlampe: per A/C oder B halten, nie automatisch
 #define AUTO_SEITEN          7         // Solar → Heizung → Wetter → Uhr → Sonne & Mond → Geräte → PV-Prognose wechseln automatisch
 
 // Standort für Sonne und Mond (Melle, wie pvforecast im ioBroker)

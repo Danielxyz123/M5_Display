@@ -34,7 +34,7 @@ Blättern mit den Tasten geht weiterhin. Sind Warnung und Störung vorbei, wechs
 
 Nach einem Tastendruck bleibt die Seite 1 min stehen, danach endet auch die Freigabe von Verlauf/Diagnose.
 
-**Lampenseite „Küchenlampe“** (`lampe.cpp`, `seite_lampe.cpp`): nur per Taste B, nie im automatischen Wechsel. Zeigt die Speicherplätze der Lampe aus der Licht-Seite (Farbpunkt, Name, „aktiv“/„fest“/„Effekt“/„Ablauf“) und „Aus“. Nach dem Laden kurz „geladen“, dann zurück zur vorherigen Seite; ohne Taste nach 1 min zurück. Daten: Skript `Govee/05_M5` im ioBroker (Repo *IO-Broker-haus-energie-heizung*, Doku `docs/Govee-Lichtsteuerung.md`).
+**Lampenseite „Küchenlampe“** (`lampe.cpp`, `seite_lampe.cpp`): beim Blättern mit A/C nach den automatischen Seiten oder per B 1–3 s, nie im automatischen Wechsel. A/C blättern dort durch die Plätze; über den ersten/letzten Eintrag hinaus geht es zur Nachbarseite. Zeigt die Speicherplätze der Lampe aus der Licht-Seite (Farbpunkt, Name, „aktiv“/„fest“/„Effekt“/„Ablauf“) und „Aus“. Nach dem Laden kurz „geladen“, dann zurück zur vorherigen Seite; ohne Taste nach 1 min zurück. Daten: Skript `Govee/05_M5` im ioBroker (Repo *IO-Broker-haus-energie-heizung*, Doku `docs/Govee-Lichtsteuerung.md`).
 
 ## Daten (MQTT)
 
