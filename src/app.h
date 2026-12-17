@@ -40,6 +40,7 @@ void zeitStart();
 bool minutenJetzt(int& minuten);       // Minuten seit Mitternacht; false = noch keine Uhrzeit
 bool istNacht();
 void handleHelligkeit();
+bool displayAus();                     // Display gerade dunkel (Nachtruhe) – erster Tastendruck weckt nur
 
 // ---- tasten -----------------------------------------------------------------
 extern bool diagFrei;                  // Verlauf/Diagnose per langem B freigegeben

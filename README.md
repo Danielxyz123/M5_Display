@@ -52,6 +52,7 @@ Nach einem Tastendruck bleibt die Seite 1 min stehen, danach endet auch die Frei
 | `lampe/wohnzimmer/speicher` | Skript `Govee/05_M5` → Display | Speicherplätze der Lampe (JSON), aktiver Platz, an/aus |
 | `lampe/wohnzimmer/speicher_set` | Display → ioBroker | gewählten Platz laden oder `aus` |
 | `M5Display/online`, `M5Display/diag` | Display | Lebenszeichen, Diagnose |
+| `M5Display/nacht` | Zeitschaltuhr im ioBroker (Kanal `M5Display`) | `true` = Nachtruhe: Anzeige aus (nur Hintergrundlicht, der M5 läuft weiter), Tastendruck = 60 s an; der weckende Druck löst sonst nichts aus. Ohne Wert gilt der Rückfall 23:00–6:00 (`config.h`) |
 
 Sonne und Mond rechnet das Display selbst (`astro.cpp`, Standort `ORT_LAT/ORT_LON` in `config.h`).
 
@@ -62,7 +63,7 @@ Sonne und Mond rechnet das Display selbst (`astro.cpp`, Standort `ORT_LAT/ORT_LO
 | `config.h` | Einstellungen, Grenzwerte, Topics, Seitennummern, Standort |
 | `daten.*` | Messwerte, Wetter, Verlauf, Anzeigezustand |
 | `netz.cpp` | WLAN, MQTT (Empfang/Auswertung), OTA, Verbindungsdiagnose |
-| `zeit.cpp` | Uhrzeit (NTP), Nachtmodus/Helligkeit |
+| `zeit.cpp` | Uhrzeit (NTP), Nachtruhe/Helligkeit (Logik in `nacht.h`, Tests: `g++ -std=c++17 -Isrc test/nacht_test.cpp -o nacht_test && ./nacht_test`) |
 | `tasten.cpp` | Tasten |
 | `seiten.cpp` | automatischer Wechsel (inkl. Anhalten bei Warnung/Störung), Blättern, Seite zeichnen |
 | `zeichnen.cpp` | Zeichenhilfen |

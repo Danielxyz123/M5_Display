@@ -77,6 +77,7 @@
 #define T_SOLL      "Ven_Neu/powerNeu"
 #define T_ONLINE    "M5Display/online"
 #define T_SMILEY    "M5Display/smiley"                    // beliebige Nachricht (nicht retained) → Smiley sofort
+#define T_NACHT     "M5Display/nacht"                     // Zeitschaltuhr (Kanal M5Display): true = Nachtruhe, Display aus
 #define T_DIAG      "M5Display/diag"                      // JSON: RSSI, AP, Abbrueche, Gruende
 #define T_HEIZUNG   "oeg_kmsd/state"                      // Heizungsregelung OEG KMS-D (JSON, ca. alle 10 s)
 #define T_BR_ZEIT   "Heizung/Brenner_Laufzeit_heute"      // vom ioBroker-Skript gespiegelt [h]
@@ -120,12 +121,12 @@
 #define AUTO_WECHSEL_MS      10000
 #define MANUELL_HALTEN_MS    60000     // manuell gewählte Seite so lange stehen lassen
 
-// Zeit, Nachtmodus
+// Zeit, Nachtruhe (Zeiten kommen von der Zeitschaltuhr im ioBroker, Topic T_NACHT; die hier sind der Rückfall)
 #define ZEITZONE             "CET-1CEST,M3.5.0,M10.5.0/3"
-#define NACHT_VON_MIN        (22 * 60)       // Nachtmodus ab 22:00 ...
+#define NACHT_VON_MIN        (23 * 60)       // Rückfall: Nachtruhe ab 23:00 ...
 #define NACHT_BIS_MIN        (6 * 60)        // ... bis 6:00
-#define NACHT_WACH_MS        30000     // nach Tastendruck so lange hell
-#define BRIGHT_NACHT         4
+#define NACHT_WACH_MS        60000     // nachts nach dem letzten Tastendruck so lange an
+#define BRIGHT_NACHT         0         // nachts aus
 
 // Smiley (morgens) und Gute-Nacht-Mond (abends)
 #define SMILEY_VON_MIN       (6 * 60)        // morgens ab 6:00 ...

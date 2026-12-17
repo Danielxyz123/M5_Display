@@ -57,9 +57,15 @@ void handleButtons() {
   static bool langB = false;
   static bool kombi = false;           // A und C zusammen gedrückt → kein Klick, kein Dimmen
   static bool kombiErledigt = false;
+  static bool wecken = false;          // Druck, der das dunkle Display weckt: löst sonst nichts aus
 
-  if (M5.BtnA.isPressed() || M5.BtnB.isPressed() || M5.BtnC.isPressed()) {
-    lastButton = millis();
+  const bool gedrueckt = M5.BtnA.isPressed() || M5.BtnB.isPressed() || M5.BtnC.isPressed();
+  if (gedrueckt && !wecken && displayAus()) wecken = true;
+  if (gedrueckt) lastButton = millis();
+  if (wecken) {                                          // bis alle Tasten losgelassen sind
+    if (!gedrueckt) wecken = false;
+    tA = SeitenTaste(); tC = SeitenTaste(); langB = false;
+    return;
   }
 
   // A + C zusammen: 3 s halten = Display dimmen

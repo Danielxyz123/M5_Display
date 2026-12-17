@@ -98,6 +98,7 @@ extern uint32_t lastPageSwitch;        // für den automatischen Wechsel
 extern uint32_t lastButton;            // letzter Tastendruck
 extern bool     forceRedraw;
 extern bool     dimmed;                // per A+C gedimmt
+extern int8_t   nachtMqtt;             // Nachtruhe von der Zeitschaltuhr: -1 noch kein Wert, 0 Tag, 1 Nacht
 extern bool     testMode;
 extern bool     lampOn;
 extern uint32_t feedbackUntil;

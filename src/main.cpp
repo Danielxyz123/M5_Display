@@ -16,7 +16,7 @@
 //
 // Einblendungen: morgens 6-10 Uhr Smiley (Stil nach Außentemperatur), abends 21-23 Uhr
 //   Gute-Nacht-Mond; Topic M5Display/smiley (kalt/heiss/normal/mond) zeigt sofort.
-// Nachtmodus 22-6 Uhr: Display dunkel, nach Tastendruck 30 s hell.
+// Nachtruhe von der Zeitschaltuhr (MQTT M5Display/nacht, Rückfall 23-6 Uhr): Display aus, nach Tastendruck 60 s an.
 // Störung (Bridge, Venus, Heizung): Rahmen blinkt rot, einmal Sprung zur Diagnose.
 //
 // Tasten:  Klick (beim Loslassen):  A = Seite zurueck   B = Lampe an/aus   C = Seite vor

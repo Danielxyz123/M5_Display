@@ -1,4 +1,5 @@
 #include "app.h"
+#include "nacht.h"
 
 // =============================================================================
 // Netz: WLAN, MQTT (Empfang + eigene Diagnose), OTA-Updates
@@ -191,7 +192,7 @@ void handleMqtt() {
       const char* topics[] = {
         T_GRID, T_GEN, T_HB, T_GVALID, T_INV, T_RSSI, T_MQC, T_MBERR, T_BUPTIME,
         T_AKKU, T_SOC, T_AUTARKIE, T_VENUS, T_SOLL, LAMP_TOPIC_ONOFF, T_PV_HEUTE,
-        T_HEIZUNG, T_BR_ZEIT, T_BR_STARTS, T_BR_24H, T_WOHNZIMMER, T_WETTER, T_SMILEY, T_MELDUNGEN, T_GERAETE, T_PROGNOSE, LAMP_TOPIC_SPEICHER
+        T_HEIZUNG, T_BR_ZEIT, T_BR_STARTS, T_BR_24H, T_WOHNZIMMER, T_WETTER, T_SMILEY, T_MELDUNGEN, T_GERAETE, T_PROGNOSE, LAMP_TOPIC_SPEICHER, T_NACHT
       };
       for (auto t : topics) mqttClient.subscribe(t);
       backoff = MQTT_BACKOFF_MIN;
@@ -399,6 +400,12 @@ void callbackMqttReceive(char* topic, byte* payload, unsigned int length) {
   char msg[32] = {0};
   if (length >= sizeof(msg)) length = sizeof(msg) - 1;
   memcpy(msg, payload, length);
+
+  if (strcmp(topic, T_NACHT) == 0) {                      // Zeitschaltuhr: Nachtruhe ja/nein
+    nachtMqtt = nachtWert(msg);
+    DEBUG_PRINTF("Nachtruhe: %s\n", nachtMqtt ? "ja" : "nein");
+    return;
+  }
 
   if (strcmp(topic, LAMP_TOPIC_ONOFF) == 0) {             // tatsächlicher Lampenzustand
     lampOn = (strcmp(msg, "ON") == 0);

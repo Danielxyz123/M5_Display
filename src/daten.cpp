@@ -24,6 +24,7 @@ uint32_t lastPageSwitch = 0;
 uint32_t lastButton = 0;
 bool     forceRedraw = true;
 bool     dimmed = false;
+int8_t   nachtMqtt = -1;
 bool     testMode = false;
 bool     lampOn = false;
 uint32_t feedbackUntil = 0;
