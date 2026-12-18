@@ -1,10 +1,13 @@
 #include "app.h"
+#include "lampe_nav.h"
 
 // =============================================================================
 // Lampe (Govee über ioBroker-Skript Govee/05_M5): Speicherplätze empfangen, auswählen, laden
 //   Liste kommt per MQTT (LAMP_TOPIC_SPEICHER), Auswahl geht als Platz-ID an LAMP_TOPIC_WAHL.
-//   Erreichbar mit A/C beim Blättern (nie automatisch) oder B 1–3 s halten.
-//   A/C = durch die Einträge (im Kreis), B = laden; am Ende "Aus" und "Zurueck" (B = Seite verlassen).
+//   Erreichbar mit A/C beim Blättern (nie automatisch): dort blättern A/C weiter durch die Seiten,
+//   B betritt die Auswahl. B 1–3 s halten öffnet die Seite gleich mit Auswahl.
+//   In der Auswahl: A/C = durch die Einträge (im Kreis), B = laden; am Ende "Aus" und "Zurueck"
+//   (Zurueck = Auswahl verlassen, bei B-1–3-s-Öffnung die Seite). Tastenlogik: lampe_nav.h
 //   LAMPE_HALTEN_MS nach dem letzten Tastendruck ebenfalls zurück zur vorherigen Seite.
 //   Die Liste ist dynamisch: so viele Plätze, wie das Skript schickt (bis LAMPE_MAX_PLAETZE - 2), sie scrollt.
 // =============================================================================
@@ -50,8 +53,10 @@ static int indexVon(const char* id) {
 }
 
 // Auswahl beginnt beim aktiven Platz (sonst beim ersten); vonHinten (mit A erreicht) beim Eintrag vor "Aus"
-void lampeOeffnen(bool vonHinten) {
+void lampeOeffnen(bool vonHinten, bool waehlen) {
   if (page != SEITE_LAMPE) lampe.vorher = page;
+  lampe.waehlen = waehlen;
+  lampe.direkt = waehlen;
   const int a = indexVon(lampe.aktiv);
   lampe.auswahl = a >= 0 ? a : (vonHinten && lampe.n > 2 ? lampe.n - 3 : 0);
   lampe.bestaetigt = 0;
@@ -61,6 +66,7 @@ void lampeOeffnen(bool vonHinten) {
 }
 
 void lampeSchliessen() {
+  lampe.waehlen = lampe.direkt = false;
   page = lampe.vorher < SEITE_SMILEY ? lampe.vorher : SEITE_SOLAR;
   lastPageSwitch = millis();
   forceRedraw = true;
@@ -72,6 +78,30 @@ void lampeBlaettern(int schritt) {
   lampe.auswahl = (lampe.auswahl + lampe.n + schritt) % lampe.n;
   lampe.bestaetigt = 0;
   forceRedraw = true;
+}
+
+bool lampeSeitentasteBlaettert() { return lampeSeitentaste(lampe.waehlen) == LampeAktion::Blaettern; }
+
+// kurzer B-Druck auf der Lampenseite (Logik: lampe_nav.h)
+void lampeTasteB() {
+  const bool zurueck = lampe.n > 0 && !strcmp(lampe.platz[lampe.auswahl].id, "zurueck");
+  switch (lampeTasteB(lampe.waehlen, zurueck, lampe.direkt)) {
+    case LampeAktion::Betreten: {
+      const int a = indexVon(lampe.aktiv);
+      lampe.auswahl = a >= 0 ? a : 0;
+      lampe.waehlen = true;
+      lampe.bestaetigt = 0;
+      forceRedraw = true;
+      break;
+    }
+    case LampeAktion::AuswahlVerlassen:
+      lampe.waehlen = false;
+      lampe.bestaetigt = 0;
+      forceRedraw = true;
+      break;
+    case LampeAktion::Schliessen: lampeSchliessen(); break;
+    default: lampeBestaetigen(); break;
+  }
 }
 
 void lampeBestaetigen() {

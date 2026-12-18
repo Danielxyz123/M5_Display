@@ -98,13 +98,17 @@ struct LampeDaten {
   bool     an = false;
   uint32_t t = 0, bestaetigt = 0;      // Empfangszeit, Zeitpunkt der Bestätigung
   uint8_t  vorher = SEITE_SOLAR;       // Seite vor der Lampenseite
+  bool     waehlen = false;            // Auswahl betreten (A/C gehen durch die Einträge)
+  bool     direkt = false;             // mit B 1–3 s geöffnet (Zurueck schließt die Seite)
 };
 extern LampeDaten lampe;
 void lampeEmpfangen(const byte* payload, unsigned int length);
-void lampeOeffnen(bool vonHinten = false);
+void lampeOeffnen(bool vonHinten = false, bool waehlen = true);
 void lampeSchliessen();
 void lampeBlaettern(int schritt);
 void lampeBestaetigen();
+void lampeTasteB();                    // kurzer B-Druck auf der Lampenseite
+bool lampeSeitentasteBlaettert();      // A/C gehen durch die Einträge (sonst durch die Seiten)
 void lampeTick();
 
 // ---- astro ------------------------------------------------------------------

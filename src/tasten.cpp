@@ -39,8 +39,8 @@ static void seitenTaste(Button& taste, SeitenTaste& st, int schritt, bool heller
     st.naechstesDimmen = now + DIMM_INTERVALL_MS;
   }
   if (taste.wasReleased()) {
-    if (!st.gedimmt && !gesperrt && page == SEITE_LAMPE) {
-      lampeBlaettern(schritt);                            // Lampenseite: durch die Speicherplätze
+    if (!st.gedimmt && !gesperrt && page == SEITE_LAMPE && lampeSeitentasteBlaettert()) {
+      lampeBlaettern(schritt);                            // Lampenauswahl: durch die Speicherplätze
     } else if (!st.gedimmt && !gesperrt) {
       seiteWechseln(schritt);
       // 5 schnelle Klicks hintereinander → alle Smileys nacheinander zeigen
@@ -102,7 +102,7 @@ void handleButtons() {
     if (!langB && M5.BtnB.wasReleasefor(LAMPE_PRESS_MS)) {
       if (page == SEITE_LAMPE) lampeSchliessen(); else lampeOeffnen();
     } else if (!langB && page == SEITE_LAMPE) {
-      lampeBestaetigen();
+      lampeTasteB();                                      // Ansicht: Auswahl betreten, Auswahl: laden
     } else if (!langB) {
       lampOn = !lampOn;
       mqttClient.publish(LAMP_TOPIC_ONOFF, lampOn ? "ON" : "OFF", true);   // retained

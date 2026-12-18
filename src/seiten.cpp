@@ -63,7 +63,7 @@ void seiteWechseln(int schritt) {
   for (int k = 0; k < n; k++) if (folge[k] == page) i = k;
   const uint8_t ziel = folge[(i + n + schritt) % n];
   smileyDemo = 0;                                          // manuelles Blättern beendet die Demo
-  if (ziel == SEITE_LAMPE) { lampeOeffnen(schritt < 0); return; }
+  if (ziel == SEITE_LAMPE) { lampeOeffnen(schritt < 0, false); return; }   // erst ansehen, B betritt die Auswahl
   page = ziel;
   lastPageSwitch = millis();
   forceRedraw = true;

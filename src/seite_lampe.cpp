@@ -1,7 +1,8 @@
 #include "app.h"
 
 // =============================================================================
-// Lampenseite: Speicherplätze der Küchenlampe, Auswahl mit A/C, laden mit B
+// Lampenseite: Speicherplätze der Küchenlampe. Ansicht: A/C = nächste Seite, B = Auswahl;
+// in der Auswahl: A/C = Eintrag, B = laden
 // =============================================================================
 #define LA_FELD    0x18E3
 #define LA_RAHMEN  TFT_DARKCYAN
@@ -56,7 +57,7 @@ void drawLampe(bool force) {
     if (erste < 0) erste = 0;
     for (int i = 0; i < LA_ZEILEN && erste + i < lampe.n; i++) {
       const int k = erste + i;
-      zeile(44 + i * 33, lampe.platz[k], k == lampe.auswahl, !strcmp(lampe.platz[k].id, lampe.aktiv));
+      zeile(44 + i * 33, lampe.platz[k], lampe.waehlen && k == lampe.auswahl, !strcmp(lampe.platz[k].id, lampe.aktiv));
     }
     if (erste > 0) M5.Lcd.fillTriangle(160, 38, 154, 42, 166, 42, TFT_LIGHTGREY);
     if (erste + LA_ZEILEN < lampe.n) M5.Lcd.fillTriangle(160, 214, 154, 210, 166, 210, TFT_LIGHTGREY);
@@ -66,6 +67,13 @@ void drawLampe(bool force) {
   if (lampe.bestaetigt) {
     M5.Lcd.setTextColor(TFT_GREEN);
     M5.Lcd.drawCentreString(strcmp(lampe.platz[lampe.auswahl].id, "aus") ? "geladen" : "ausgeschaltet", 160, 218, 2);
+  } else if (!lampe.waehlen) {                              // Ansicht: A/C blättern weiter durch die Seiten
+    M5.Lcd.setTextColor(TFT_LIGHTGREY);
+    M5.Lcd.drawString("< Seite", 16, 218, 2);
+    M5.Lcd.setTextColor(TFT_WHITE);
+    M5.Lcd.drawCentreString("B = auswaehlen", 160, 218, 2);
+    M5.Lcd.setTextColor(TFT_LIGHTGREY);
+    M5.Lcd.drawRightString("Seite >", 304, 218, 2);
   } else {
     M5.Lcd.setTextColor(TFT_LIGHTGREY);
     M5.Lcd.drawString("< A", 30, 218, 2);
