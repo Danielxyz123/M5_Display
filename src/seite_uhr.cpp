@@ -35,19 +35,34 @@ static void punkt(float grad, int r, int& x, int& y) {
   y = CY - (int)lroundf(r * cosf(a));
 }
 
-// Ringstück von a1 bis a2 in 2°-Schritten; mit laenge > 0 leuchtet es zum Kopf hin auf
+// Ringstück von a1 bis a2, pixelgenau zeilenweise (keine Lücken); mit laenge > 0 leuchtet es zum Kopf hin auf.
+// Gleichfarbige Pixel einer Zeile werden als eine Linie gezeichnet.
 static void bogen(const Ring& r, float a1, float a2, uint16_t farbe, float kopf = 0, float laenge = 0) {
   if (a1 < 0) a1 = 0;
   if (a2 > 360) a2 = 360;
-  for (float a = a1; a < a2; a += 2.0f) {
-    const float b = fminf(a + 2.0f, a2);
-    const float e = fminf(b + 0.4f, a2);                    // kleine Überlappung gegen Lücken
-    const uint16_t f = laenge > 0 ? kopfFarbe(farbe, (a + b) / 2, kopf, laenge) : farbe;
-    int x1, y1, x2, y2, x3, y3, x4, y4;
-    punkt(a, r.ro, x1, y1); punkt(e, r.ro, x2, y2);
-    punkt(a, r.ri, x3, y3); punkt(e, r.ri, x4, y4);
-    M5.Lcd.fillTriangle(x1, y1, x2, y2, x3, y3, f);
-    M5.Lcd.fillTriangle(x2, y2, x4, y4, x3, y3, f);
+  if (a2 <= a1) return;
+  // Umriss des Stücks: Endpunkte innen/außen und die darin liegenden Achsen
+  int x0 = 999, x1 = -999, y0 = 999, y1 = -999, x, y;
+  auto nimm = [&](float g, int rad) { punkt(g, rad, x, y); x0 = min(x0, x); x1 = max(x1, x); y0 = min(y0, y); y1 = max(y1, y); };
+  nimm(a1, r.ri); nimm(a1, r.ro); nimm(a2, r.ri); nimm(a2, r.ro);
+  for (int g = 0; g <= 360; g += 90) if (g > a1 && g < a2) nimm(g, r.ro);
+  x0 -= 1; x1 += 1; y0 -= 1; y1 += 1;
+  const int ri2 = r.ri * r.ri, ro2 = r.ro * r.ro;
+  for (int py = y0; py <= y1; py++) {
+    const int dy = py - CY;
+    int lauf = -1;                                          // Beginn der aktuellen gleichfarbigen Strecke
+    uint16_t lf = 0;
+    for (int px = x0; px <= x1 + 1; px++) {
+      const int dx = px - CX, d2 = dx * dx + dy * dy;
+      bool drin = false;
+      uint16_t f = 0;
+      if (px <= x1 && d2 >= ri2 && d2 <= ro2) {
+        const float g = pixelWinkel(dx, dy);
+        if (g >= a1 && g < a2) { drin = true; f = laenge > 0 ? kopfFarbe(farbe, g, kopf, laenge) : farbe; }
+      }
+      if (lauf >= 0 && (!drin || f != lf)) { M5.Lcd.drawFastHLine(lauf, py, px - lauf, lf); lauf = -1; }
+      if (drin && lauf < 0) { lauf = px; lf = f; }
+    }
   }
 }
 

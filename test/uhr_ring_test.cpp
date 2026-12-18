@@ -29,6 +29,12 @@ int main() {
   PRUEFE(kometWinkel(799, 800) < 360);
   PRUEFE(kometWinkel(800, 800) < 0);
 
+  PRUEFE(nah(pixelWinkel(0, -10), 0));                     // oben
+  PRUEFE(nah(pixelWinkel(10, 0), 90));                     // rechts
+  PRUEFE(nah(pixelWinkel(0, 10), 180));                    // unten
+  PRUEFE(nah(pixelWinkel(-10, 0), 270));                   // links
+  PRUEFE(pixelWinkel(-1, -100) > 359 && pixelWinkel(-1, -100) < 360);
+
   PRUEFE(ringUmlauf(0.1f, 359.9f));
   PRUEFE(!ringUmlauf(120.2f, 120.0f));
   PRUEFE(!ringUmlauf(119.8f, 120.0f));                     // kleine Rückschritte (Zeitkorrektur) kein Umlauf

@@ -2,10 +2,18 @@
 // Ring-Uhr – reine Rechnung ohne Arduino (Tests: test/uhr_ring_test.cpp, ohne Gerät mit g++)
 // Winkel in Grad, 0 = oben (12 Uhr), im Uhrzeigersinn.
 #include <stdint.h>
+#include <math.h>
 
 inline float sekWinkel(int s, int ms)  { return (s + ms / 1000.0f) * 6.0f; }     // fließend
 inline float minWinkel(int m, int s)   { return (m + s / 60.0f) * 6.0f; }
 inline float stdWinkel(int h, int m)   { return ((h % 12) + m / 60.0f) * 30.0f; }
+
+// Winkel eines Pixels relativ zur Mitte (dx nach rechts, dy nach unten): 0 = oben, im Uhrzeigersinn, 0..<360
+inline float pixelWinkel(int dx, int dy) {
+  float a = atan2f((float)dx, (float)-dy) * 57.29578f;
+  if (a < 0) a += 360.0f;
+  return a >= 360.0f ? 0.0f : a;
+}
 
 // zwei RGB565-Farben mischen: t = 0 → a, t = 1 → b
 inline uint16_t mische(uint16_t a, uint16_t b, float t) {
