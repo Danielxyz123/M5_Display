@@ -82,6 +82,7 @@ bool smileyZeit();                     // morgens oder abends?
 void zeigeSmileyJetzt();
 void drawSmiley();
 void animSmiley();
+void uhrAnimieren();                   // Ring-Uhr: Ringe bewegen (aus loop)
 void starteSmileyDemo();
 bool smileyDemoWeiter();
 void smileyBefehl(const byte* p, unsigned int len);

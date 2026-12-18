@@ -63,6 +63,7 @@ Sonne und Mond rechnet das Display selbst (`astro.cpp`, Standort `ORT_LAT/ORT_LO
 | `config.h` | Einstellungen, Grenzwerte, Topics, Seitennummern, Standort |
 | `daten.*` | Messwerte, Wetter, Verlauf, Anzeigezustand |
 | `netz.cpp` | WLAN, MQTT (Empfang/Auswertung), OTA, Verbindungsdiagnose |
+| `seite_uhr.cpp` | Ring-Uhr: Ringe für Stunden (orange), Minuten (blau), Sekunden (türkis, fließend mit leuchtendem Kopf, zur vollen Minute fegt ein Komet den Ring leer); Mitte Uhrzeit, Außentemperatur, Wochentag, Datum. Rechnung in `uhr_ring.h`, Tests `test/uhr_ring_test.cpp` (g++) |
 | `zeit.cpp` | Uhrzeit (NTP), Nachtruhe/Helligkeit (Logik in `nacht.h`, Tests: `g++ -std=c++17 -Isrc test/nacht_test.cpp -o nacht_test && ./nacht_test`) |
 | `tasten.cpp` | Tasten |
 | `seiten.cpp` | automatischer Wechsel (inkl. Anhalten bei Warnung/Störung), Blättern, Seite zeichnen |

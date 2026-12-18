@@ -81,6 +81,7 @@ void loop() {
     ORT(7); drawPage();
   }
   if (page == SEITE_SMILEY && !forceRedraw) animSmiley();
+  uhrAnimieren();                                         // Ring-Uhr (nur auf der Uhrseite)
   handleAlarm();
   ORT(0);
   yield();
